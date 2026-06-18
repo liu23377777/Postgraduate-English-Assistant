@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "E:/hongmeng/testkey1.p12",
+          "storePassword": "00000018D4A710784D3B7A209977FEDC58CFD8A0301798538E2E1BEEB95800900E4C559ACF81A285",
+          "keyAlias": "testkey1",
+          "keyPassword": "00000018FBB4E07FF45709477EC2E9A20A48228E683132E2247930746F74BB5E511BAA8CB3798B30",
+          "signAlg": "SHA256withECDSA",
+          "profile": "E:/hongmeng/testprofile1Release.p7b",
+          "certpath": "E:/hongmeng/testkey1.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        },
+        "targetSdkVersion": "6.0.2(22)"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

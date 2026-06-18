@@ -1,0 +1,19 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/view/login/index",
+    "pages/view/register/index",
+    "pages/view/profile/index",
+    "pages/view/examTimer/index",
+    "pages/view/book/index",
+    "pages/view/study/plan",
+    "pages/view/study/word",
+    "pages/view/study/video",
+    "pages/view/study/audio",
+    "pages/view/study/reading",
+    "pages/view/study/gallery",
+    "pages/view/study/imageDetail",
+    "pages/view/study/todo",
+    "pages/view/study/VideoPlayPage"
+  ]
+}
