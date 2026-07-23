@@ -1,6 +1,6 @@
 import router from '@ohos.router';
 import { promptAction } from '@kit.ArkUI';
-import { StudyPlan, getStudyPlans, addStudyPlan, updateStudyPlan, deleteStudyPlan } from '../../../utils/studyPlanManager';
+import { StudyPlan, getStudyPlans, addStudyPlan, addStudyRecord, deleteStudyPlan } from '../../../utils/studyPlanManager';
 
 @Entry
 @Component
@@ -26,7 +26,7 @@ struct StudyPlanPage {
       promptAction.showToast({ message: '请输入计划标题', bottom: 300 });
       return;
     }
-    if (!this.newHours || parseInt(this.newHours) <= 0) {
+    if (!this.newHours || parseFloat(this.newHours) <= 0) {
       promptAction.showToast({ message: '请输入有效的目标时长', bottom: 300 });
       return;
     }
@@ -34,7 +34,7 @@ struct StudyPlanPage {
     await addStudyPlan(
       this.newTitle.trim(),
       this.newDesc.trim(),
-      parseInt(this.newHours),
+      parseFloat(this.newHours),
       this.newStartDate || new Date().toISOString().split('T')[0],
       this.newEndDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
     );
@@ -53,6 +53,41 @@ struct StudyPlanPage {
   getProgressPercent(plan: StudyPlan): number {
     if (plan.targetHours === 0) return 0;
     return Math.min(100, Math.round((plan.completedHours / plan.targetHours) * 100));
+  }
+
+  getAdvanceHours(plan: StudyPlan): number {
+    let remainingHours: number = Math.max(0, plan.targetHours - plan.completedHours);
+    return Math.min(plan.targetHours / 10, remainingHours);
+  }
+
+  formatHours(hours: number): string {
+    if (Math.round(hours) === hours) {
+      return hours.toString();
+    }
+    return hours.toFixed(1);
+  }
+
+  async handleAdvancePlan(plan: StudyPlan): Promise<void> {
+    let advanceHours: number = this.getAdvanceHours(plan);
+    if (advanceHours <= 0) {
+      await deleteStudyPlan(plan.id);
+      await this.loadPlans();
+      promptAction.showToast({ message: '任务已完成并删除', bottom: 300 });
+      return;
+    }
+
+    let willComplete: boolean = plan.completedHours + advanceHours >= plan.targetHours;
+    let today: string = new Date().toISOString().split('T')[0];
+    await addStudyRecord(plan.id, today, advanceHours, '手动推进学习进度');
+
+    if (willComplete) {
+      await deleteStudyPlan(plan.id);
+      promptAction.showToast({ message: '任务已完成并删除', bottom: 300 });
+    } else {
+      let nextPercent: number = Math.min(100, Math.round(((plan.completedHours + advanceHours) / plan.targetHours) * 100));
+      promptAction.showToast({ message: `已推进 ${nextPercent}%`, bottom: 300 });
+    }
+    await this.loadPlans();
   }
 
   build() {
@@ -221,7 +256,7 @@ struct StudyPlanPage {
       // 进度条
       Column({ space: 5 }) {
         Row() {
-          Text(`${plan.completedHours} / ${plan.targetHours} 小时`)
+          Text(`${this.formatHours(plan.completedHours)} / ${this.formatHours(plan.targetHours)} 小时`)
             .fontSize(12)
             .fontColor('#666666')
 
@@ -254,6 +289,14 @@ struct StudyPlanPage {
           .fontColor('#CCCCCC')
 
         Blank()
+
+        Text('推进')
+          .fontSize(12)
+          .fontColor('#52C41A')
+          .margin({ right: 15 })
+          .onClick(() => {
+            this.handleAdvancePlan(plan);
+          })
 
         Text('删除')
           .fontSize(12)

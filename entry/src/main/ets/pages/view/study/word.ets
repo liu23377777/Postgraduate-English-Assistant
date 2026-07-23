@@ -1,6 +1,6 @@
 import router from '@ohos.router';
 import { promptAction } from '@kit.ArkUI';
-import { Word, getWords, getUnmasteredWords, getWordStats, addWordRecord, ReviewResult } from '../../../utils/wordManager';
+import { Word, getWords, getUnmasteredWords, getWordStats, addWordRecord, addCustomWord, ReviewResult } from '../../../utils/wordManager';
 
 // 单词统计数据接口
 interface WordStatsData {
@@ -17,6 +17,11 @@ struct WordStudyPage {
   @State isFlipped: boolean = false
   @State stats: WordStatsData = { total: 0, mastered: 0, learning: 0 }
   @State isStartLearning: boolean = false
+  @State isAddingWord: boolean = false
+  @State newWord: string = ''
+  @State newPhonetic: string = ''
+  @State newMeaning: string = ''
+  @State newExample: string = ''
 
   async aboutToAppear(): Promise<void> {
     await this.loadData();
@@ -38,6 +43,33 @@ struct WordStudyPage {
     this.currentIndex = 0;
     this.isFlipped = false;
     this.isStartLearning = true;
+  }
+
+  async handleAddWord(): Promise<void> {
+    if (!this.newWord.trim()) {
+      promptAction.showToast({ message: '请输入单词', bottom: 300 });
+      return;
+    }
+    if (!this.newMeaning.trim()) {
+      promptAction.showToast({ message: '请输入释义', bottom: 300 });
+      return;
+    }
+
+    await addCustomWord(
+      this.newWord.trim(),
+      this.newPhonetic.trim(),
+      this.newMeaning.trim(),
+      this.newExample.trim(),
+      '自定义词库'
+    );
+
+    this.isAddingWord = false;
+    this.newWord = '';
+    this.newPhonetic = '';
+    this.newMeaning = '';
+    this.newExample = '';
+    await this.loadData();
+    promptAction.showToast({ message: '单词添加成功', bottom: 300 });
   }
 
   flipCard(): void {
@@ -82,8 +114,17 @@ struct WordStudyPage {
           .layoutWeight(1)
           .textAlign(TextAlign.Center)
 
-        Blank()
-          .width(24)
+        if (this.isStartLearning) {
+          Blank()
+            .width(32)
+        } else {
+          Text('添加')
+            .fontSize(16)
+            .fontColor('#FF6B6B')
+            .onClick(() => {
+              this.isAddingWord = !this.isAddingWord;
+            })
+        }
       }
       .width('100%')
       .height(50)
@@ -93,12 +134,80 @@ struct WordStudyPage {
       if (this.isStartLearning) {
         this.buildLearningView()
       } else {
+        if (this.isAddingWord) {
+          this.buildAddWordForm()
+        }
         this.buildMainView()
       }
     }
     .width('100%')
     .height('100%')
     .backgroundColor('#F5F5F5')
+  }
+
+  @Builder
+  buildAddWordForm() {
+    Column({ space: 12 }) {
+      Text('添加单词')
+        .fontSize(16)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#333333')
+        .width('100%')
+
+      TextInput({ placeholder: '单词', text: this.newWord })
+        .width('100%')
+        .height(42)
+        .onChange((value: string) => {
+          this.newWord = value;
+        })
+
+      TextInput({ placeholder: '音标（选填）', text: this.newPhonetic })
+        .width('100%')
+        .height(42)
+        .onChange((value: string) => {
+          this.newPhonetic = value;
+        })
+
+      TextInput({ placeholder: '释义', text: this.newMeaning })
+        .width('100%')
+        .height(42)
+        .onChange((value: string) => {
+          this.newMeaning = value;
+        })
+
+      TextInput({ placeholder: '例句（选填）', text: this.newExample })
+        .width('100%')
+        .height(42)
+        .onChange((value: string) => {
+          this.newExample = value;
+        })
+
+      Row({ space: 10 }) {
+        Button('取消')
+          .width('48%')
+          .height(40)
+          .fontSize(14)
+          .fontColor('#666666')
+          .backgroundColor('#F5F5F5')
+          .onClick(() => {
+            this.isAddingWord = false;
+          })
+
+        Button('保存')
+          .width('48%')
+          .height(40)
+          .fontSize(14)
+          .fontColor('#FFFFFF')
+          .backgroundColor('#FF6B6B')
+          .onClick(() => {
+            this.handleAddWord();
+          })
+      }
+    }
+    .width('100%')
+    .padding(15)
+    .backgroundColor('#FFFFFF')
+    .margin({ bottom: 10 })
   }
 
   @Builder
